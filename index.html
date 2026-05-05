@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Podman Beginner Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #3c3d3d 0%, #1a1a1a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        .slide {
+            display: none;
+            padding: 50px 60px;
+            height: 100%;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .slide-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 60px;
+            padding-bottom: 40px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #3c3d3d;
+            font-size: 2.5em;
+            margin-bottom: 25px;
+            margin-top: 0;
+        }
+
+        h2 {
+            color: #3c3d3d;
+            font-size: 2em;
+            margin-bottom: 35px;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2e8555;
+        }
+
+        h3 {
+            color: #2e8555;
+            font-size: 1.3em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        p, li {
+            color: #333;
+            font-size: 1.05em;
+            line-height: 1.9;
+            margin-bottom: 18px;
+        }
+
+        ul, ol {
+            margin-left: 35px;
+            margin-bottom: 25px;
+            padding-left: 5px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.3em;
+            margin-top: 30px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #2e8555;
+            font-size: 0.95em;
+            word-break: break-word;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            margin: 25px 0;
+            line-height: 1.7;
+            border-left: 4px solid #2e8555;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .code-block code {
+            color: inherit;
+            background: none;
+            padding: 0;
+            font-size: inherit;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+
+        button {
+            background: #2e8555;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #1f5a39;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            color: #2e8555;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .highlight {
+            background: #e8f5e9;
+            padding: 20px 25px;
+            border-left: 5px solid #2e8555;
+            margin: 25px 0;
+            border-radius: 5px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .highlight strong {
+            color: #1f5a39;
+            font-weight: 600;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .column h3 {
+            margin-top: 0;
+        }
+
+        .emoji {
+            font-size: 2em;
+            margin-right: 10px;
+        }
+
+        .title-slide {
+            text-align: center;
+            justify-content: center !important;
+            padding-top: 80px !important;
+        }
+
+        .title-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            border-bottom: none;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.5em;
+            color: #2e8555;
+            font-weight: 500;
+        }
+
+        .diagram {
+            background: #f0f2f5;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 25px 0;
+            font-family: monospace;
+            color: #333;
+            font-size: 0.95em;
+            line-height: 1.8;
+            border: 2px solid #2e8555;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #2e8555;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .tip {
+            background: #e8f5e9;
+            padding: 20px 25px;
+            border-left: 5px solid #2e8555;
+            margin: 25px 0;
+            border-radius: 5px;
+            color: #1f5a39;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tip strong {
+            font-weight: 600;
+        }
+
+        .warning {
+            background: #fff3cd;
+            padding: 20px 25px;
+            border-left: 5px solid #ff9800;
+            margin: 25px 0;
+            border-radius: 5px;
+            color: #e65100;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .warning strong {
+            font-weight: 600;
+        }
+
+        .reference-link {
+            display: block;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin: 12px 0;
+            border-left: 4px solid #2e8555;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #2e8555;
+        }
+
+        .reference-link:hover {
+            background: #e8f5e9;
+            transform: translateX(5px);
+            box-shadow: 0 2px 6px rgba(46, 133, 85, 0.2);
+        }
+
+        .reference-category {
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .reference-category h4 {
+            color: #2e8555;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+
+            .slide.active {
+                padding-top: 50px;
+                padding-bottom: 30px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+
+            h2 {
+                font-size: 1.4em;
+                margin-bottom: 25px;
+            }
+
+            h3 {
+                font-size: 1.1em;
+                margin-top: 25px;
+                margin-bottom: 12px;
+            }
+
+            p, li {
+                font-size: 0.95em;
+                margin-bottom: 15px;
+            }
+
+            .code-block {
+                padding: 20px;
+                font-size: 0.85em;
+                margin: 20px 0;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .controls {
+                padding: 20px 25px;
+            }
+
+            button {
+                padding: 11px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>🍎 Podman for Beginners</h1>
+            <p class="subtitle">Learn container management from scratch</p>
+            <p style="color: #999; margin-top: 50px; font-size: 1em;">A comprehensive beginner's guide to Podman</p>
+        </div>
+
+        <!-- Slide 2: What is Podman? -->
+        <div class="slide">
+            <h2>What is Podman?</h2>
+            <p>Podman is a <strong>daemonless container engine</strong> that allows you to build, run, and manage containers without requiring a central daemon process.</p>
+            
+            <h3>Key Characteristics:</h3>
+            <ul>
+                <li>🍎 <strong>Daemonless:</strong> No background service required—containers run directly as user processes</li>
+                <li>🔓 <strong>Rootless:</strong> Run containers as non-root users for better security</li>
+                <li>✅ <strong>Drop-in Docker replacement:</strong> Use the same commands as Docker (mostly compatible)</li>
+                <li>📦 <strong>Pod support:</strong> Run multiple containers together in a Pod (like Kubernetes)</li>
+                <li>🔧 <strong>Lightweight:</strong> Minimal overhead, no daemon memory consumption</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Simple analogy:</strong> If Docker is a restaurant with a manager (daemon), Podman is self-service where you manage containers directly.
+            </div>
+        </div>
+
+        <!-- Slide 3: Podman vs Docker -->
+        <div class="slide">
+            <h2>Podman vs Docker</h2>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Docker</h3>
+                    <p>Centralized daemon-based</p>
+                    <div class="diagram">
+Docker Daemon (Process)
+├── Container 1
+├── Container 2
+└── Container 3
+                    </div>
+                    <p><strong>Pros:</strong> Stable, established<br><strong>Cons:</strong> Requires daemon, needs root</p>
+                </div>
+                <div>
+                    <h3>Podman</h3>
+                    <p>Daemonless, user-centric</p>
+                    <div class="diagram">
+User Process 1  User Process 2
+└── Container  └── Container
+                    </div>
+                    <p><strong>Pros:</strong> No daemon, rootless<br><strong>Cons:</strong> Relatively newer</p>
+                </div>
+            </div>
+
+            <h3>Command Compatibility:</h3>
+            <p>Podman uses the same CLI as Docker. Most commands work identically:</p>
+            <div class="code-block">
+# These work the same in both Docker and Podman
+podman run -d --name web nginx
+podman ps
+podman logs web
+podman stop web
+            </div>
+        </div>
+
+        <!-- Slide 4: Key Concepts -->
+        <div class="slide">
+            <h2>Key Podman Concepts</h2>
+            
+            <h3><span class="step-number">1</span>Container</h3>
+            <p>An isolated, runnable instance of an image. Podman containers are just regular processes on your system.</p>
+
+            <h3><span class="step-number">2</span>Image</h3>
+            <p>A blueprint with your app, runtime, and dependencies. Podman uses OCI (Open Container Initiative) images.</p>
+
+            <h3><span class="step-number">3</span>Pod</h3>
+            <p>A group of containers that share resources (network, storage). Unique to Podman. Inspired by Kubernetes.</p>
+
+            <h3><span class="step-number">4</span>Rootless Mode</h3>
+            <p>Run containers as a regular user (no root needed). Better security with no performance penalty.</p>
+
+            <div class="highlight">
+                <strong>Podman workflow:</strong> Write Containerfile → Build Image → Run Container (or Pod)
+            </div>
+        </div>
+
+        <!-- Slide 5: Installation -->
+        <div class="slide">
+            <h2>Installing Podman</h2>
+            
+            <h3>Linux (Recommended)</h3>
+            <p>Podman is built for Linux. Installation varies by distribution:</p>
+            <div class="code-block">
+# Ubuntu/Debian
+sudo apt-get install podman
+
+# Fedora/RHEL
+sudo dnf install podman
+
+# Arch
+sudo pacman -S podman
+            </div>
+
+            <h3>macOS & Windows</h3>
+            <p>Use Podman Desktop or podman-machine for a lightweight VM:</p>
+            <div class="code-block">
+# Install Podman Desktop from podman-desktop.io
+# Or via Homebrew (macOS)
+brew install podman
+
+# Initialize the VM
+podman machine init
+podman machine start
+            </div>
+
+            <h3>Verify Installation</h3>
+            <div class="code-block">podman --version</div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Podman is ideal on Linux for rootless containers. macOS/Windows users may prefer Podman Desktop for a GUI experience.
+            </div>
+        </div>
+
+        <!-- Slide 6: Your First Container -->
+        <div class="slide">
+            <h2>Running Your First Container</h2>
+            
+            <p>Run a simple web server container:</p>
+
+            <div class="code-block">podman run -d --name my-web -p 8080:80 nginx</div>
+
+            <p><strong>Breaking it down:</strong></p>
+            <ul>
+                <li><code>podman run</code> - Create and start a container</li>
+                <li><code>-d</code> - Run in background (detached mode)</li>
+                <li><code>--name my-web</code> - Name your container</li>
+                <li><code>-p 8080:80</code> - Map port 8080 (host) to 80 (container)</li>
+                <li><code>nginx</code> - The image to use</li>
+            </ul>
+
+            <h3>Check if it's running:</h3>
+            <div class="code-block">podman ps</div>
+
+            <p>Visit <code>http://localhost:8080</code> in your browser!</p>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Containers run as your user (rootless). No sudo needed!
+            </div>
+        </div>
+
+        <!-- Slide 7: Essential Podman Commands -->
+        <div class="slide">
+            <h2>Essential Podman Commands</h2>
+            
+            <h3>Container Management</h3>
+            <div class="code-block">
+podman run -d --name myapp image-name  # Create and start container
+podman ps                               # List running containers
+podman ps -a                            # List all containers
+podman stop container-name              # Stop a running container
+podman start container-name             # Start a stopped container
+podman rm container-name                # Delete a container
+podman logs container-name              # View container output
+podman exec -it container-name /bin/sh # Execute command in container
+            </div>
+
+            <h3>Image Management</h3>
+            <div class="code-block">
+podman images                           # List all images
+podman pull image-name                  # Download an image
+podman rmi image-name                   # Delete an image
+podman build -t myimage .               # Build image from Containerfile
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Podman commands are almost identical to Docker. If you know Docker, you know Podman!
+            </div>
+        </div>
+
+        <!-- Slide 8: Port Mapping & Networking -->
+        <div class="slide">
+            <h2>Port Mapping & Networking</h2>
+            
+            <p>Map container ports to your host machine to access services.</p>
+
+            <h3>Run a web server with port mapping:</h3>
+            <div class="code-block">podman run -d --name web -p 8080:80 nginx</div>
+
+            <p><strong>-p 8080:80 means:</strong></p>
+            <ul>
+                <li><code>8080</code> - Port on your computer (host)</li>
+                <li><code>80</code> - Port inside the container</li>
+            </ul>
+
+            <h3>Multiple port mappings:</h3>
+            <div class="code-block">podman run -d -p 3000:3000 -p 5432:5432 myapp</div>
+
+            <h3>Container-to-Container Communication:</h3>
+            <div class="code-block">
+# Create a pod for multiple containers to communicate
+podman pod create --name myapp-pod -p 8080:80
+podman run -d --pod myapp-pod --name web nginx
+podman run -d --pod myapp-pod --name api myapi
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Use Pods to group related containers. They share a network namespace by default.
+            </div>
+        </div>
+
+        <!-- Slide 9: Understanding Containerfiles -->
+        <div class="slide">
+            <h2>What is a Containerfile?</h2>
+            
+            <p>A Containerfile is Podman's version of a Dockerfile. They're identical in most ways.</p>
+
+            <h3>Simple Example: Node.js App</h3>
+            <div class="code-block">
+FROM node:18
+WORKDIR /app
+COPY package.json .
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["node", "index.js"]
+            </div>
+
+            <h3>Key Instructions:</h3>
+            <ul>
+                <li><code>FROM node:18</code> - Start from base image</li>
+                <li><code>WORKDIR /app</code> - Set working directory</li>
+                <li><code>COPY</code> - Copy files from host to container</li>
+                <li><code>RUN</code> - Execute commands during build</li>
+                <li><code>EXPOSE</code> - Document exposed ports</li>
+                <li><code>CMD</code> - Default command when container starts</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Note:</strong> Podman also accepts Dockerfiles. Both <code>Containerfile</code> and <code>Dockerfile</code> work!
+            </div>
+        </div>
+
+        <!-- Slide 10: Building Images -->
+        <div class="slide">
+            <h2>Building Your Own Image</h2>
+            
+            <h3>Step 1: Create a Containerfile</h3>
+            <p>Save this as <code>Containerfile</code> in your project:</p>
+            <div class="code-block">
+FROM python:3.11
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+CMD ["python", "app.py"]
+            </div>
+
+            <h3>Step 2: Build the image</h3>
+            <div class="code-block">podman build -t my-python-app .</div>
+
+            <p><strong>Parameters:</strong></p>
+            <ul>
+                <li><code>-t my-python-app</code> - Tag (name) your image</li>
+                <li><code>.</code> - Build context (current directory)</li>
+            </ul>
+
+            <h3>Step 3: Run your container</h3>
+            <div class="code-block">podman run -d --name my-app my-python-app</div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Podman builds are rootless by default—no special permissions needed!
+            </div>
+        </div>
+
+        <!-- Slide 11: Pods - Multiple Containers -->
+        <div class="slide">
+            <h2>Pods: Running Multiple Containers Together</h2>
+            
+            <p>A Pod groups containers that work together, sharing networking and storage.</p>
+
+            <h3>Create a Pod with multiple containers:</h3>
+            <div class="code-block">
+# Create a pod
+podman pod create --name my-app -p 8080:80 -p 5432:5432
+
+# Run web server in the pod
+podman run -d --pod my-app --name web nginx
+
+# Run database in the same pod
+podman run -d --pod my-app --name db -e POSTGRES_PASSWORD=secret postgres:15
+            </div>
+
+            <h3>Manage Pods:</h3>
+            <div class="code-block">
+podman pod list              # List all pods
+podman pod inspect my-app    # View pod details
+podman pod stop my-app       # Stop all containers in pod
+podman pod rm my-app         # Delete pod and all containers
+            </div>
+
+            <div class="highlight">
+                <strong>Pods are unique to Podman!</strong> They're inspired by Kubernetes and make it easy to manage related containers.
+            </div>
+        </div>
+
+        <!-- Slide 12: Rootless Mode -->
+        <div class="slide">
+            <h2>Rootless Containers (Podman Superpower)</h2>
+            
+            <p>Run containers as your regular user—no sudo needed. This is a Podman advantage over Docker.</p>
+
+            <h3>Benefits of Rootless:</h3>
+            <ul>
+                <li>✅ Better security—containers can't escape to root</li>
+                <li>✅ No daemon—containers are your own processes</li>
+                <li>✅ No sudo needed—run containers as yourself</li>
+                <li>✅ Multiple users—each user has their own container namespace</li>
+            </ul>
+
+            <h3>Verify you're in rootless mode:</h3>
+            <div class="code-block">podman info | grep rootless</div>
+
+            <h3>Example (no sudo required):</h3>
+            <div class="code-block">
+# No sudo needed!
+podman run -d --name web nginx
+podman ps
+podman logs web
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Rootless mode is recommended for security. Docker requires root; Podman doesn't!
+            </div>
+        </div>
+
+        <!-- Slide 13: Volumes & Data Persistence -->
+        <div class="slide">
+            <h2>Volumes: Persistent Data Storage</h2>
+            
+            <p>Containers are stateless. Use volumes to persist data across container restarts.</p>
+
+            <h3>Run a database with a volume:</h3>
+            <div class="code-block">
+podman run -d --name my-db -v db-data:/var/lib/postgresql postgres:15
+            </div>
+
+            <p><strong>-v db-data:/var/lib/postgresql:</strong></p>
+            <ul>
+                <li><code>db-data</code> - Volume name</li>
+                <li><code>/var/lib/postgresql</code> - Path inside container</li>
+            </ul>
+
+            <h3>Types of mounts:</h3>
+            <ul>
+                <li><strong>Named volumes:</strong> <code>-v my-volume:/data</code> - Managed by Podman</li>
+                <li><strong>Bind mounts:</strong> <code>-v /host/path:/container/path</code> - Direct filesystem</li>
+            </ul>
+
+            <h3>Manage volumes:</h3>
+            <div class="code-block">
+podman volume list
+podman volume inspect db-data
+podman volume rm db-data
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Always use volumes for databases and important data. Don't lose data!
+            </div>
+        </div>
+
+        <!-- Slide 14: Container Images & Registries -->
+        <div class="slide">
+            <h2>Finding & Managing Images</h2>
+            
+            <p>Podman works with standard OCI images from any registry (Docker Hub, Quay, etc).</p>
+
+            <h3>Pull images from registries:</h3>
+            <div class="code-block">
+# Docker Hub (default)
+podman pull nginx
+podman pull python:3.11
+
+# Specific registries
+podman pull quay.io/podman/podman
+podman pull ghcr.io/user/image:tag
+            </div>
+
+            <h3>Search for images:</h3>
+            <div class="code-block">
+podman search nginx
+podman search postgres
+            </div>
+
+            <h3>Tag and push images:</h3>
+            <div class="code-block">
+podman login docker.io              # Login to registry
+podman tag my-app username/my-app:1.0
+podman push username/my-app:1.0
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Use specific version tags (e.g., <code>nginx:1.24</code>) instead of <code>latest</code> for stability.
+            </div>
+        </div>
+
+        <!-- Slide 15: Common Issues & Troubleshooting -->
+        <div class="slide">
+            <h2>Common Issues & Troubleshooting</h2>
+            
+            <h3>Container won't start</h3>
+            <div class="code-block">podman logs container-name</div>
+
+            <h3>Permission denied errors</h3>
+            <div class="code-block">
+# Check if rootless mode is enabled
+podman info | grep rootless
+
+# If issues persist, check user namespace setup
+podman run --rm alpine id
+            </div>
+
+            <h3>Port mapping not working</h3>
+            <div class="code-block">podman port container-name</div>
+
+            <h3>Image pull fails</h3>
+            <div class="code-block">
+# Try with explicit registry
+podman pull docker.io/library/nginx
+
+# Check connectivity
+podman run --rm alpine ping google.com
+            </div>
+
+            <h3>Cleanup disk space</h3>
+            <div class="code-block">
+podman system prune           # Remove unused images/containers
+podman system prune -a        # Remove all unused data
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Use <code>podman inspect container-name</code> for detailed container info.
+            </div>
+        </div>
+
+        <!-- Slide 16: Best Practices -->
+        <div class="slide">
+            <h2>Podman Best Practices</h2>
+            
+            <h3>1. Use rootless mode</h3>
+            <p>Always run containers as a regular user for better security.</p>
+
+            <h3>2. Use specific image versions</h3>
+            <div class="code-block">
+# ❌ Avoid
+FROM node:latest
+
+# ✅ Good
+FROM node:18-alpine
+            </div>
+
+            <h3>3. Keep images small</h3>
+            <ul>
+                <li>Use Alpine Linux variants</li>
+                <li>Only install what you need</li>
+                <li>Clean up after installing packages</li>
+            </ul>
+
+            <h3>4. Use .containerignore</h3>
+            <p>Exclude unnecessary files (like .gitignore):</p>
+            <div class="code-block">
+node_modules
+.git
+.env
+*.log
+            </div>
+
+            <h3>5. One process per container</h3>
+            <p>Run one service per container. Use Pods to coordinate multiple containers.</p>
+
+            <h3>6. Use environment variables</h3>
+            <p>Make containers configurable, not hardcoded.</p>
+        </div>
+
+        <!-- Slide 17: Podman Compose -->
+        <div class="slide">
+            <h2>Podman Compose: Multi-Container Setup</h2>
+            
+            <p>Define and run multiple containers using a <code>docker-compose.yml</code> file.</p>
+
+            <h3>Install Podman Compose:</h3>
+            <div class="code-block">
+# Install via pip
+pip install podman-compose
+
+# Or use the curl installer
+curl -o /usr/local/bin/podman-compose https://raw.githubusercontent.com/containers/podman-compose/main/podman-compose
+chmod +x /usr/local/bin/podman-compose
+            </div>
+
+            <h3>Example compose file:</h3>
+            <div class="code-block">
+version: '3'
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: secret
+            </div>
+
+            <h3>Run with Podman Compose:</h3>
+            <div class="code-block">
+podman-compose up -d
+podman-compose ps
+podman-compose logs
+podman-compose down
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Podman Compose is compatible with Docker Compose files!
+            </div>
+        </div>
+
+        <!-- Slide 18: Next Steps & What's Next -->
+        <div class="slide">
+            <h2>What's Next?</h2>
+            
+            <h3>Practice Projects:</h3>
+            <ul>
+                <li><strong>Beginner:</strong> Containerize a simple Python/Node.js app</li>
+                <li><strong>Intermediate:</strong> Create a multi-container app with Pods or Compose</li>
+                <li><strong>Advanced:</strong> Deploy to Kubernetes or production environments</li>
+            </ul>
+
+            <h3>Advanced Topics:</h3>
+            <ul>
+                <li><strong>Advanced Networking:</strong> Custom networks and DNS</li>
+                <li><strong>Security:</strong> Pod security standards, SELinux integration</li>
+                <li><strong>Kubernetes Integration:</strong> Use Podman with Kubernetes via podman-kube</li>
+                <li><strong>Systemd Integration:</strong> Run containers as systemd services</li>
+                <li><strong>Container Orchestration:</strong> Use Podman with Kubernetes</li>
+            </ul>
+
+            <h3>Resources:</h3>
+            <ul>
+                <li>Podman Official: <code>podman.io</code></li>
+                <li>Podman Docs: <code>docs.podman.io</code></li>
+                <li>Podman Desktop: <code>podman-desktop.io</code></li>
+                <li>Community: <code>github.com/containers/podman</code></li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Remember:</strong> Podman is powerful because it's daemonless and rootless. Start with simple containers and scale up!
+            </div>
+        </div>
+
+        <!-- Slide 19: Quick Reference -->
+        <div class="slide">
+            <h2>Quick Reference Cheat Sheet</h2>
+            
+            <div class="code-block">
+# Container Management
+podman run -d --name web -p 8080:80 nginx
+podman ps / podman ps -a
+podman stop / podman start container-name
+podman rm container-name
+podman logs container-name
+podman exec -it container-name /bin/sh
+
+# Image Management
+podman images / podman pull image-name
+podman build -t myimage . / podman rmi image-name
+podman tag / podman push
+
+# Pods (Podman specific)
+podman pod create --name mypod -p 8080:80
+podman run -d --pod mypod --name container image
+podman pod list / podman pod stop mypod
+
+# Volumes
+podman volume create myvolume
+podman run -v myvolume:/data image
+podman volume list / podman volume inspect
+
+# Cleanup
+podman system prune
+podman container prune / podman image prune
+            </div>
+
+            <div class="highlight">
+                <strong>You now know the fundamentals!</strong> Podman is just like Docker but better for rootless, daemonless container management. Happy containerizing!
+            </div>
+        </div>
+
+        <!-- Slide 20: References & Learning Resources -->
+        <div class="slide">
+            <h2>📚 References & Learning Resources</h2>
+            
+            <div class="reference-category">
+                <h4>🌐 Official Documentation</h4>
+                <a href="https://podman.io/" class="reference-link" target="_blank">Podman Official Website</a>
+                <a href="https://docs.podman.io/" class="reference-link" target="_blank">Podman Documentation</a>
+                <a href="https://docs.podman.io/en/latest/markdown/podman.1.html" class="reference-link" target="_blank">Podman CLI Reference</a>
+                <a href="https://docs.podman.io/en/latest/markdown/podman-build.1.html" class="reference-link" target="_blank">Podman Build Documentation</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>🍎 Podman-Specific Guides</h4>
+                <a href="https://podman.io/blogs" class="reference-link" target="_blank">Podman Blog</a>
+                <a href="https://docs.podman.io/en/latest/markdown/podman-pod.1.html" class="reference-link" target="_blank">Podman Pods Guide</a>
+                <a href="https://docs.podman.io/en/latest/markdown/podman-compose.1.html" class="reference-link" target="_blank">Podman Compose</a>
+                <a href="https://podman.io/community/" class="reference-link" target="_blank">Podman Community</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>🔒 Rootless & Security</h4>
+                <a href="https://docs.podman.io/en/latest/markdown/podman-run.1.html#rootless-containers" class="reference-link" target="_blank">Rootless Containers Guide</a>
+                <a href="https://docs.podman.io/en/latest/markdown/podman-userns.1.html" class="reference-link" target="_blank">User Namespaces Documentation</a>
+                <a href="https://podman.io/security/" class="reference-link" target="_blank">Podman Security</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>🛠️ Tools & Utilities</h4>
+                <a href="https://podman-desktop.io/" class="reference-link" target="_blank">Podman Desktop (GUI)</a>
+                <a href="https://github.com/containers/podman-compose" class="reference-link" target="_blank">Podman Compose on GitHub</a>
+                <a href="https://github.com/containers/podman" class="reference-link" target="_blank">Podman on GitHub</a>
+                <a href="https://quay.io/" class="reference-link" target="_blank">Quay.io Registry</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>📚 Learning & Tutorials</h4>
+                <a href="https://docs.podman.io/en/latest/Tutorials.html" class="reference-link" target="_blank">Podman Tutorials</a>
+                <a href="https://www.redhat.com/en/topics/containers/what-is-podman" class="reference-link" target="_blank">RedHat - What is Podman</a>
+                <a href="https://github.com/containers/podman/wiki" class="reference-link" target="_blank">Podman Wiki</a>
+                <a href="https://www.youtube.com/channel/UCRGdNxD1V2QIo4Nf6Xvl5Aw" class="reference-link" target="_blank">Container Tools YouTube Channel</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>☸️ Kubernetes Integration</h4>
+                <a href="https://docs.podman.io/en/latest/markdown/podman-kube.1.html" class="reference-link" target="_blank">Podman Kubernetes Integration</a>
+                <a href="https://kubernetes.io/" class="reference-link" target="_blank">Kubernetes Official Docs</a>
+            </div>
+
+            <div class="highlight" style="margin-top: 30px;">
+                <strong>💡 Pro Tip:</strong> Bookmark these resources and join the Podman community! It's an active, growing project with great support.
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button id="prev-btn" onclick="changeSlide(-1)">← Previous</button>
+            <span class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">20</span></span>
+            <button id="next-btn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) {
+                currentSlide = totalSlides;
+            } else if (n < 1) {
+                currentSlide = 1;
+            }
+
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide;
+            document.getElementById('prev-btn').disabled = currentSlide === 1;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides;
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
